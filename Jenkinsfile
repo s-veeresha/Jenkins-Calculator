@@ -46,6 +46,16 @@ pipeline {
             }
         }
 
+        stage('Check Docker Access') {
+            steps {
+                echo 'Checking Docker installation and connection'
+                bat '''
+                    "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" --version
+                    "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" info
+                '''
+            }
+        }
+
         stage('Docker Build and Push') {
             steps {
                 echo 'Building and pushing Docker image'
@@ -58,15 +68,15 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+                        echo %DOCKERHUB_TOKEN% | "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKERHUB_USER% --password-stdin
 
-                        docker build -t %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% .
-                        docker tag %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% %DOCKERHUB_USER%/jenkins-calculator:latest
+                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% .
+                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% %DOCKERHUB_USER%/jenkins-calculator:latest
 
-                        docker push %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER%
-                        docker push %DOCKERHUB_USER%/jenkins-calculator:latest
+                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER%
+                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:latest
 
-                        docker logout
+                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" logout
                     '''
                 }
             }
