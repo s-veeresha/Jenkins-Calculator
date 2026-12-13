@@ -8,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('Git Checkout') {
             steps {
                 echo 'Downloading source code from GitHub'
@@ -35,11 +36,20 @@ pipeline {
                 bat 'mvn package'
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo 'Analyzing code quality'
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=Jenkins-Calculator'
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Pipeline and SonarQube analysis completed!'
         }
         failure {
             echo 'Pipeline execution failed!'
