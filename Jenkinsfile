@@ -66,8 +66,8 @@ pipeline {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKERHUB_USER',
-                        passwordVariable: 'DOCKERHUB_TOKEN'
+                        usernameVariable: 'veeresha22',
+                        passwordVariable: 'dckr_pat_IchGfVR-8Jh-Dgq7cuJePCG5tJA'
                     )
                 ]) {
                     bat '''
