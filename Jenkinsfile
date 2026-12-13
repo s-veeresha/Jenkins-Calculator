@@ -45,11 +45,37 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build and Push') {
+            steps {
+                echo 'Building and pushing Docker image'
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    bat '''
+                        echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+
+                        docker build -t %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% .
+                        docker tag %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% %DOCKERHUB_USER%/jenkins-calculator:latest
+
+                        docker push %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER%
+                        docker push %DOCKERHUB_USER%/jenkins-calculator:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline and SonarQube analysis completed!'
+            echo 'Pipeline, SonarQube analysis and Docker publishing completed!'
         }
         failure {
             echo 'Pipeline execution failed!'
