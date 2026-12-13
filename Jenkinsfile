@@ -51,7 +51,10 @@ pipeline {
                 echo 'Checking Docker installation and connection'
                 bat '''
                     "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" --version
+                    if errorlevel 1 exit /b 1
+
                     "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" info
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
@@ -69,12 +72,19 @@ pipeline {
                 ]) {
                     bat '''
                         echo %DOCKERHUB_TOKEN% | "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKERHUB_USER% --password-stdin
+                        if errorlevel 1 exit /b 1
 
                         "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% .
+                        if errorlevel 1 exit /b 1
+
                         "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% %DOCKERHUB_USER%/jenkins-calculator:latest
+                        if errorlevel 1 exit /b 1
 
                         "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER%
+                        if errorlevel 1 exit /b 1
+
                         "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:latest
+                        if errorlevel 1 exit /b 1
 
                         "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" logout
                     '''
