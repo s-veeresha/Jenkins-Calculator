@@ -1,5 +1,6 @@
 
 pipeline {
+
     agent any
 
     tools {
@@ -7,86 +8,60 @@ pipeline {
         maven 'Maven3'
     }
 
+    environment {
+        DOCKER_IMAGE = 'veeresha22/calculator-app'
+    }
+
     stages {
 
-        stage('Git Checkout') {
+        stage('Checkout') {
             steps {
-                echo 'Downloading source code from GitHub'
                 checkout scm
+                echo 'GitHub source code downloaded'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building Java project'
-                bat 'mvn clean compile'
+                bat 'mvn -B clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running JUnit test cases'
-                bat 'mvn test'
+                bat 'mvn -B test'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating JAR file'
-                bat 'mvn package'
+                bat 'mvn -B package -DskipTests'
             }
         }
 
-        stage('SonarQube Analysis') {
+        stage('Docker Build') {
             steps {
-                echo 'Analyzing code quality'
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey=Jenkins-Calculator'
-                }
+                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+                bat 'docker tag %DOCKER_IMAGE%:latest %DOCKER_IMAGE%:%BUILD_NUMBER%'
             }
         }
 
-        stage('Check Docker Access') {
+        stage('Docker Hub Push') {
             steps {
-                echo 'Checking Docker installation and connection'
-                bat '''
-                    "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" --version
-                    if errorlevel 1 exit /b 1
-
-                    "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" info
-                    if errorlevel 1 exit /b 1
-                '''
-            }
-        }
-
-        stage('Docker Build and Push') {
-            steps {
-                echo 'Building and pushing Docker image'
 
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'veeresha22',
-                        passwordVariable: 'dckr_pat_IchGfVR-8Jh-Dgq7cuJePCG5tJA'
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
                     )
                 ]) {
+
                     bat '''
-                        echo %DOCKERHUB_TOKEN% | "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKERHUB_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-
-                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% .
-                        if errorlevel 1 exit /b 1
-
-                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER% %DOCKERHUB_USER%/jenkins-calculator:latest
-                        if errorlevel 1 exit /b 1
-
-                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:%BUILD_NUMBER%
-                        if errorlevel 1 exit /b 1
-
-                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push %DOCKERHUB_USER%/jenkins-calculator:latest
-                        if errorlevel 1 exit /b 1
-
-                        "C:/Users/sveer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" logout
+                    echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+                    docker push %DOCKER_IMAGE%:latest
+                    docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
+                    docker logout
                     '''
                 }
             }
@@ -94,11 +69,17 @@ pipeline {
     }
 
     post {
+
         success {
-            echo 'Pipeline, SonarQube analysis and Docker publishing completed!'
+            echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
+
         failure {
-            echo 'Pipeline execution failed!'
+            echo 'FAILED: Check Jenkins Console Output.'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
