@@ -56,6 +56,9 @@ pipeline {
                     )
                 ]) {
 
+                    // Check PAT length without exposing the token
+                    bat 'powershell -NoProfile -Command "$env:DOCKERHUB_TOKEN.Length"'
+
                     bat '''
                         echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
                     '''
