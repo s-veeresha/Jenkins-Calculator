@@ -42,6 +42,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 bat 'docker build -t %DOCKER_IMAGE%:latest .'
+
                 bat 'docker tag %DOCKER_IMAGE%:latest %DOCKER_IMAGE%:%BUILD_NUMBER%'
             }
         }
@@ -59,8 +60,11 @@ pipeline {
 
                     bat '''
                     echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+
                     docker push %DOCKER_IMAGE%:latest
+
                     docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
+
                     docker logout
                     '''
                 }
