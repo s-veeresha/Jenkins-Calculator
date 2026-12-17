@@ -1,17 +1,8 @@
 
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
-COPY pom.xml .
-COPY src ./src
-
-RUN mvn -B clean package
-
-FROM eclipse-temurin:17-jre
-
-WORKDIR /app
-
-COPY --from=build /app/target/Jenkins-Calculator-0.0.1-SNAPSHOT.jar app.jar
+COPY target/calculator-app.jar app.jar
 
 CMD ["java", "-jar", "app.jar"]
