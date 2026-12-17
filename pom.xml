@@ -18,7 +18,7 @@
 
     <dependencies>
 
-        <!-- JUnit 4 support -->
+        <!-- JUnit 4 -->
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
@@ -26,7 +26,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JUnit 5 support -->
+        <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -34,7 +34,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JUnit 4 tests running on JUnit Platform -->
+        <!-- JUnit 4 support in JUnit Platform -->
         <dependency>
             <groupId>org.junit.vintage</groupId>
             <artifactId>junit-vintage-engine</artifactId>
@@ -45,6 +45,7 @@
     </dependencies>
 
     <build>
+
         <finalName>calculator-app</finalName>
 
         <plugins>
@@ -74,13 +75,14 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>Main</mainClass>
+                            <mainClass>Calculator</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
             </plugin>
 
         </plugins>
+
     </build>
 
 </project>
