@@ -25,4 +25,12 @@ public class CalculatorTest {
     public void testDivision() {
         assertEquals(2, c.divide(20, 10));
     }
+
+    @Test
+    public void testDivideByZero() {
+        assertThrows(
+            ArithmeticException.class,
+            () -> c.divide(10, 0)
+        );
+    }
 }
