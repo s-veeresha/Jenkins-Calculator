@@ -56,12 +56,7 @@ pipeline {
                     )
                 ]) {
 
-                    // Check PAT length without exposing the token
-                    bat 'powershell -NoProfile -Command "$env:DOCKERHUB_TOKEN.Length"'
-
-                    bat '''
-                        echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
-                    '''
+                    bat 'powershell -NoProfile -Command "$env:DOCKERHUB_TOKEN | docker login -u $env:DOCKERHUB_USER --password-stdin"'
 
                     bat 'docker push %DOCKER_IMAGE%:latest'
 
@@ -74,6 +69,7 @@ pipeline {
     }
 
     post {
+
         success {
             echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
